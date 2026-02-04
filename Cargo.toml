@@ -1,42 +1,69 @@
 [package]
-name = "z-kernel"
+name = "zkernel-3.0"
 version = "3.0.0"
 edition = "2021"
-authors = ["HYPEROKBIT <contact@hyperokbit.io>"]
-description = "AI-Native Multikernel OS for Raspberry Pi 4"
-license = "Proprietary"
-
-[profile.dev]
-panic = "abort"
-opt-level = 0
-
-[profile.release]
-panic = "abort"
-lto = true
-opt-level = 3
-codegen-units = 1
-strip = true
-
-[dependencies]
-# No dependencies for bare-metal kernel
-cortex-a = { version = "8.1", default-features = false }
-heapless = { version = "0.8", default-features = false }
-micromath = { version = "2.1", default-features = false }
-bitflags = { version = "2.4", default-features = false }
-
-[build-dependencies]
-
-[lib]
-name = "z_kernel"
-crate-type = ["staticlib"]
-
-[[bin]]
-name = "kernel"
-path = "src/main.rs"
+authors = ["Thiago Silva <thiagosilvahyper@gmail.com>"]
+description = "Kernel Neurobiológico AI-Native para Edge Computing"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/thiagosilvahyper/z-kernel-3.0"
+readme = "README.md"
+keywords = ["kernel", "rust", "embedded", "ai", "raspberry-pi"]
+categories = ["embedded", "operating-systems"]
 
 [features]
-default = []
-ai-scheduler = []
-multikernel = []
+default = ["community"]
+community = []  # Edição open source
+pro = ["ai_scheduler", "autolearn", "hive"]  # Features pagas
+safety = ["pro", "formal_verification", "certification"]  # Certificação
+enterprise = ["safety", "multikernel", "exokernel", "cloud_sync"]  # Tudo
+
+# Features técnicas
+ai_scheduler = ["micromath", "heapless"]
+autolearn = ["ai_scheduler"]
+hive = ["spin"]
+multikernel = ["hive"]
 exokernel = []
-capabilities = []
+formal_verification = ["kani"]
+certification = ["formal_verification"]
+cloud_sync = []
+
+[dependencies]
+cortex-a = { version = "9.0", features = ["instructions"] }
+tock-registers = "0.8"
+spin = "0.9"
+bitflags = "2.0"
+volatile = "0.4"
+log = { version = "0.4", default-features = false }
+arrayvec = "0.7"
+heapless = { version = "0.8", features = ["serde"] }
+micromath = "2.0"
+embedded-hal = "1.0"
+nb = "1.0"
+
+# Dependências premium
+kani = { version = "0.25", optional = true }
+tinyvec = { version = "1.0", optional = true, features = ["alloc"] }
+bytemuck = { version = "1.0", optional = true }
+
+[dev-dependencies]
+criterion = "0.5"
+proptest = "1.0"
+
+[[bench]]
+name = "latency"
+harness = false
+
+[[bench]]
+name = "power"
+harness = false
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.release]
+opt-level = 'z'
+lto = true
+codegen-units = 1
+panic = 'abort'
+strip = true
