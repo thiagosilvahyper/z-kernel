@@ -1,0 +1,42 @@
+[package]
+name = "z-kernel"
+version = "3.0.0"
+edition = "2021"
+authors = ["HYPEROKBIT <contact@hyperokbit.io>"]
+description = "AI-Native Multikernel OS for Raspberry Pi 4"
+license = "Proprietary"
+
+[profile.dev]
+panic = "abort"
+opt-level = 0
+
+[profile.release]
+panic = "abort"
+lto = true
+opt-level = 3
+codegen-units = 1
+strip = true
+
+[dependencies]
+# No dependencies for bare-metal kernel
+cortex-a = { version = "8.1", default-features = false }
+heapless = { version = "0.8", default-features = false }
+micromath = { version = "2.1", default-features = false }
+bitflags = { version = "2.4", default-features = false }
+
+[build-dependencies]
+
+[lib]
+name = "z_kernel"
+crate-type = ["staticlib"]
+
+[[bin]]
+name = "kernel"
+path = "src/main.rs"
+
+[features]
+default = []
+ai-scheduler = []
+multikernel = []
+exokernel = []
+capabilities = []
